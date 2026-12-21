@@ -1,0 +1,86 @@
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DrawingImage.Drawing>
+    <DrawingGroup>
+      <!-- The clear margin belongs to the drawing, including at taskbar sizes. -->
+      <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z"/>
+      <GeometryDrawing Brush="#3704263E" Geometry="M87,12 H169 Q216,12 233,33 Q249,51 249,92 V171 Q249,214 230,232 Q212,251 169,251 H87 Q44,251 26,232 Q7,214 7,171 V92 Q7,51 23,33 Q40,12 87,12 Z"/>
+      <DrawingGroup>
+        <DrawingGroup.ClipGeometry>
+          <PathGeometry Figures="M88,6 H168 C226,6 248,28 248,86 V166 C248,224 226,246 168,246 H88 C30,246 8,224 8,166 V86 C8,28 30,6 88,6 Z"/>
+        </DrawingGroup.ClipGeometry>
+        <GeometryDrawing Geometry="M0,0 H256 V256 H0 Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0.12,0" EndPoint="0.86,1">
+              <GradientStop Color="#14C5B5" Offset="0"/>
+              <GradientStop Color="#028E94" Offset="0.33"/>
+              <GradientStop Color="#075774" Offset="0.68"/>
+              <GradientStop Color="#112C55" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M-8,148 C56,81 155,120 205,-10 H260 V260 H-8 Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.52,1">
+              <GradientStop Color="#4B082956" Offset="0"/>
+              <GradientStop Color="#000D3650" Offset="0.84"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M43,256 C104,166 202,233 260,96 V260 Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0.85,0.1" EndPoint="0.33,1">
+              <GradientStop Color="#401CE1C0" Offset="0"/>
+              <GradientStop Color="#0015AEBD" Offset="1"/>
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M88,7 H168 C225,7 247,29 247,86 V166 C247,223 225,245 168,245 H88 C31,245 9,223 9,166 V86 C9,29 31,7 88,7 Z">
+          <GeometryDrawing.Pen>
+            <Pen Thickness="3">
+              <Pen.Brush>
+                <LinearGradientBrush StartPoint="0.2,0" EndPoint="0.6,1">
+                  <GradientStop Color="#8BCAFFFB" Offset="0"/>
+                  <GradientStop Color="#0DEAFFFA" Offset="0.5"/>
+                  <GradientStop Color="#49052036" Offset="1"/>
+                </LinearGradientBrush>
+              </Pen.Brush>
+            </Pen>
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+      <!-- Three terminals and one curved path, adapted from the original dashboard mark. -->
+      <GeometryDrawing Geometry="M77,180 V78 M77,170 C77,103 179,155 179,79">
+        <GeometryDrawing.Pen><Pen Brush="#30032340" Thickness="23"/></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M77,166 C77,99 179,151 179,75">
+        <GeometryDrawing.Pen>
+          <Pen Thickness="21">
+            <Pen.Brush>
+              <LinearGradientBrush StartPoint="0,0.9" EndPoint="1,0.25">
+                <GradientStop Color="#F1FFFE" Offset="0.02"/>
+                <GradientStop Color="#66FFDF" Offset="0.78"/>
+                <GradientStop Color="#42F7C1" Offset="1"/>
+              </LinearGradientBrush>
+            </Pen.Brush>
+          </Pen>
+        </GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M77,176 V91">
+        <GeometryDrawing.Pen><Pen Brush="#F7FFFF" Thickness="21"/></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#32012239" Geometry="M46,80 A31,31 0 1 0 108,80 A31,31 0 1 0 46,80 M46,184 A31,31 0 1 0 108,184 A31,31 0 1 0 46,184"/>
+      <GeometryDrawing Brush="#FAFFFF" Geometry="M46,75 A31,31 0 1 0 108,75 A31,31 0 1 0 46,75 M46,179 A31,31 0 1 0 108,179 A31,31 0 1 0 46,179"/>
+      <GeometryDrawing Brush="#087887" Geometry="M64,75 A13,13 0 1 0 90,75 A13,13 0 1 0 64,75"/>
+      <GeometryDrawing Brush="#2759FDCC" Geometry="M138,75 A41,41 0 1 0 220,75 A41,41 0 1 0 138,75"/>
+      <GeometryDrawing Geometry="M148,75 A31,31 0 1 0 210,75 A31,31 0 1 0 148,75">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="0.32,0" EndPoint="0.6,1">
+            <GradientStop Color="#A5FFDE" Offset="0"/>
+            <GradientStop Color="#42F7C1" Offset="1"/>
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage.Drawing>
+</DrawingImage>

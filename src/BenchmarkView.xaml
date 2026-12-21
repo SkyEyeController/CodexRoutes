@@ -1,0 +1,165 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#F4F6F9"
+      TextElement.FontFamily="Segoe UI, Microsoft YaHei UI" TextElement.FontSize="13"
+      TextElement.Foreground="#1A293E" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Grid.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="BorderBrush" Value="#D6DFE7"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="13,5"/>
+      <Setter Property="Foreground" Value="#046B65"/>
+      <Setter Property="Background" Value="#E2F4F1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="plate" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                    BorderThickness="1" BorderBrush="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="plate" Property="BorderBrush" Value="#26B3A3"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="plate" Property="Opacity" Value=".7"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="plate" Property="Background" Value="#EDF1F5"/>
+                <Setter Property="Foreground" Value="#8493A6"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#51637D"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="segment" Padding="16,5" CornerRadius="5" Background="Transparent">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="segment" Property="Background" Value="#DCE4EC"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="segment" Property="Background" Value="White"/>
+                <Setter Property="Foreground" Value="#047971"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="panel" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderBrush" Value="#DCE4EB"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="16,12"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions>
+    <RowDefinition Height="60"/><RowDefinition Height="68"/><RowDefinition Height="1.5*" MinHeight="218"/>
+    <RowDefinition Height="*" MinHeight="118"/><RowDefinition Height="34"/>
+  </Grid.RowDefinitions>
+  <DockPanel Margin="20,0" VerticalAlignment="Center">
+    <Border DockPanel.Dock="Right" CornerRadius="7" Background="#E6EBF1" Padding="3">
+      <StackPanel Orientation="Horizontal">
+        <RadioButton x:Name="ShortSet" Content="编程逻辑" IsChecked="True"/>
+        <RadioButton x:Name="LongSet" Content="长上下文"/>
+      </StackPanel>
+    </Border>
+    <TextBlock Text="能力测验" FontWeight="SemiBold" FontSize="21" Margin="0,0,14,0"/>
+    <TextBlock Text="每套 6 题   ·   固定题目，便于复测" Foreground="#60748A"/>
+  </DockPanel>
+  <Border Grid.Row="1" Background="#16263B" Margin="20,0" CornerRadius="11" Padding="17,0">
+    <DockPanel VerticalAlignment="Center">
+      <Button x:Name="Copy" DockPanel.Dock="Right" Content="复制整套题目" Background="#0A847D" Foreground="White" Padding="16,7"/>
+      <Button x:Name="Preview" DockPanel.Dock="Right" Content="查看题目" Margin="0,0,9,0" Padding="12,7" Foreground="#CFFBF4" Background="#29445B"/>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+        <TextBlock Text="在 Codex 新会话中发送题目，再把回答粘贴到下方。" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock Text="复测时使用同一套题，并保持工具权限和推理强度一致。" Foreground="#B6C8DC" Margin="0,4,0,0"/>
+      </StackPanel>
+    </DockPanel>
+  </Border>
+  <Grid Grid.Row="2" Margin="20,12,20,0">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.12*"/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource panel}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <Button x:Name="Grade" Content="本地评分" DockPanel.Dock="Right" Background="#087F75" Foreground="White"/>
+          <TextBlock x:Name="InputTitle" Text="模型回答" FontSize="16" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Grid>
+          <TextBox x:Name="Answer" AcceptsReturn="True" IsUndoEnabled="False" MaxLength="32768" VerticalContentAlignment="Top"
+                   TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas, Microsoft YaHei UI"/>
+          <TextBlock x:Name="Hint" Text="请按 1=答案 到 6=答案 的格式粘贴，每题一行。" Margin="10,7" TextWrapping="Wrap"
+                     Foreground="#7990A5" VerticalAlignment="Top" IsHitTestVisible="False"/>
+          <TextBox x:Name="Prompt" Visibility="Collapsed" IsReadOnly="True" VerticalContentAlignment="Top"
+                   TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#F7FAFC"/>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Border Grid.Column="2" Style="{StaticResource panel}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top">
+          <TextBlock x:Name="Score" DockPanel.Dock="Right" Text="— / 6" Foreground="#087F75" FontSize="22" FontWeight="SemiBold"/>
+          <TextBlock Text="测验结果" FontSize="16" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Grid DockPanel.Dock="Bottom" Margin="0,7,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="99"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="23"/><RowDefinition Height="31"/></Grid.RowDefinitions>
+          <TextBlock Text="确认测验模型" FontSize="12" Foreground="#60748A"/>
+          <TextBlock Grid.Column="1" Text="推理强度" FontSize="12" Foreground="#60748A"/>
+          <TextBox Grid.Row="1" x:Name="Model" Margin="0,0,8,0" MaxLength="80"/>
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="Effort" Margin="0,0,8,0" MaxLength="16"/>
+          <Button Grid.Row="1" Grid.Column="2" x:Name="Save" Content="记录成绩" IsEnabled="False"/>
+        </Grid>
+        <ScrollViewer x:Name="FeedbackBox" Margin="0,6,0,1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <TextBlock x:Name="Feedback" Foreground="#50657D" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Top"/>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+  <Border Grid.Row="3" Margin="20,12,20,0" Padding="16,8,12,5" Style="{StaticResource panel}">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,4,3">
+        <TextBlock DockPanel.Dock="Right" Text="分数仅反映本套题的表现，无法确认实际路由。" FontSize="12" Foreground="#60748A"/>
+        <TextBlock Text="历史成绩" FontSize="15" FontWeight="SemiBold"/>
+      </DockPanel>
+      <Grid DockPanel.Dock="Top" Height="22" TextElement.Foreground="#60748A" TextElement.FontSize="12" Margin="0,0,17,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="165"/><ColumnDefinition/><ColumnDefinition Width="110"/><ColumnDefinition Width="112"/><ColumnDefinition Width="60"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="本地时间"/><TextBlock Grid.Column="1" Text="模型"/><TextBlock Grid.Column="2" Text="推理强度"/>
+        <TextBlock Grid.Column="3" Text="套题"/><TextBlock Grid.Column="4" Text="得分"/>
+      </Grid>
+      <Grid>
+        <ListBox x:Name="History" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Visible" HorizontalContentAlignment="Stretch">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid Height="25">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="165"/><ColumnDefinition/><ColumnDefinition Width="110"/><ColumnDefinition Width="112"/><ColumnDefinition Width="60"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Time}"/><TextBlock Grid.Column="1" Text="{Binding Model}" ToolTip="{Binding Model}" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="2" Text="{Binding Effort}"/><TextBlock Grid.Column="3" Text="{Binding Suite}"/>
+                <TextBlock Grid.Column="4" Text="{Binding Points}" FontWeight="SemiBold" Foreground="#087F75"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Empty" Text="还没有成绩，评分后可手动记录。" Foreground="#687E92" HorizontalAlignment="Center"/>
+      </Grid>
+    </DockPanel>
+  </Border>
+  <TextBlock Grid.Row="4" x:Name="Status" Margin="22,0" Foreground="#52677D" FontSize="12"/>
+</Grid>

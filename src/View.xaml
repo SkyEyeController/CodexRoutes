@@ -1,0 +1,321 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#F4F6F9" TextElement.FontFamily="Segoe UI, Microsoft YaHei UI"
+      TextElement.Foreground="#1A293E" TextElement.FontSize="13"
+      TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Grid.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="flow" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="TextTrimming" Value="None"/>
+    </Style>
+    <Style x:Key="caption" TargetType="TextBlock" BasedOn="{StaticResource flow}">
+      <Setter Property="Foreground" Value="#B8C8DA"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="value" TargetType="TextBlock" BasedOn="{StaticResource flow}">
+      <Setter Property="FontSize" Value="24"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Margin" Value="0,2,0,4"/>
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#D6DFE7"/>
+      <Setter Property="Foreground" Value="#36465C"/>
+      <Setter Property="Padding" Value="14,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="box" CornerRadius="6" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Background="{TemplateBinding Background}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="box" Property="BorderBrush" Value="#08A18F"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="box" Property="Opacity" Value=".72"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#53627A"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="bar" Background="Transparent" Padding="13,5" CornerRadius="5">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bar" Property="Background" Value="#DCE4EC"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="bar" Property="Background" Value="White"/>
+                <Setter Property="Foreground" Value="#047971"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Margin" Value="0,0,10,0"/>
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Style>
+    <Style x:Key="metricTitle" TargetType="TextBlock" BasedOn="{StaticResource flow}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#62728A"/>
+    </Style>
+    <Style x:Key="metricNumber" TargetType="TextBlock" BasedOn="{StaticResource flow}">
+      <Setter Property="FontSize" Value="19"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,3,0,2"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions>
+    <RowDefinition Height="64"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="56"/>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="32"/>
+  </Grid.RowDefinitions>
+
+  <DockPanel Margin="24,0" VerticalAlignment="Center">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+      <Button x:Name="Bench" Content="能力测验" Margin="0,0,9,0" ToolTip="固定编程与逻辑题、长上下文题，手动提交，离线评分"/>
+      <Button x:Name="Pin" Content="窗口置顶" Margin="0,0,9,0"/>
+      <Button x:Name="Pause" Content="暂停刷新" Background="#087F75" Foreground="White" BorderBrush="#087F75"/>
+    </StackPanel>
+    <Image x:Name="RouteMark" Width="39" Height="39" Stretch="Uniform"/>
+    <TextBlock Text="Codex 路由监视器" Margin="12,0,18,0" FontWeight="SemiBold" FontSize="21"/>
+    <StackPanel Orientation="Horizontal">
+      <Ellipse x:Name="Dot" Width="7" Height="7" Fill="#0FA08B"/>
+      <TextBlock x:Name="Live" Margin="7,0,0,0" Foreground="#087F75" Text="读取中"/>
+    </StackPanel>
+  </DockPanel>
+
+  <ScrollViewer x:Name="Overview" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel>
+      <Border CornerRadius="14" Margin="24,0" Background="#16263B" Padding="22,12,22,14">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" MinHeight="28"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <DockPanel>
+            <Button x:Name="Follow" DockPanel.Dock="Right" Background="#244258" Foreground="#D1FAF3" Padding="10,3" VerticalAlignment="Center"
+                    BorderBrush="#406273" Content="回到最新" Visibility="Collapsed"/>
+            <TextBlock x:Name="FocusTitle" Foreground="#7BE4D4" Text="最新调用" FontWeight="SemiBold" Margin="0,0,15,0"/>
+            <TextBlock x:Name="Details" Style="{StaticResource caption}" ToolTipService.ShowDuration="20000"/>
+          </DockPanel>
+          <!-- Shared content-sized rows align captions even when one model name wraps. -->
+          <Grid Grid.Row="1" Margin="0,9,0,13">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.05*"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="1.05*"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="1" Grid.RowSpan="3" HorizontalAlignment="Center" Width="1" Background="#3B4D62"/>
+            <Border Grid.Column="3" Grid.RowSpan="3" HorizontalAlignment="Center" Width="1" Background="#3B4D62"/>
+            <TextBlock Style="{StaticResource caption}" Text="请求模型"/>
+            <TextBlock Grid.Column="2" Style="{StaticResource caption}" Text="服务端报告"/>
+            <TextBlock Grid.Column="4" Style="{StaticResource caption}" Text="接口路径"/>
+            <TextBlock Grid.Row="1" Style="{StaticResource value}" x:Name="Request" Text="—"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource value}" x:Name="Server" Text="—"/>
+            <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource value}" x:Name="Endpoint" Text="—"/>
+            <TextBlock Grid.Row="2" Style="{StaticResource caption}" VerticalAlignment="Top" x:Name="UsageValue" Text="用量记录  —"/>
+            <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource caption}" VerticalAlignment="Top" x:Name="Evidence"/>
+            <TextBlock Grid.Row="2" Grid.Column="4" Style="{StaticResource caption}" VerticalAlignment="Top" x:Name="Transport"/>
+          </Grid>
+          <Border Grid.Row="2" BorderBrush="#3B4D62" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <DockPanel>
+              <TextBlock x:Name="Total" DockPanel.Dock="Right" Foreground="#C6D6E6" Margin="16,0,0,0"/>
+              <TextBlock x:Name="Note" Style="{StaticResource flow}" Foreground="#C6D6E6"/>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Margin="24,12,24,0" Background="White" BorderBrush="#DCE4EB" BorderThickness="1" CornerRadius="10">
+        <Grid Margin="0,12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="1.16*"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Margin="17,0,6,0" VerticalAlignment="Center" x:Name="TurnBox">
+            <TextBlock Text="本轮首 token" Style="{StaticResource metricTitle}"/>
+            <TextBlock x:Name="TurnValue" Style="{StaticResource metricNumber}" Text="—"/>
+            <TextBlock x:Name="TurnRef" Style="{StaticResource metricTitle}"/>
+          </StackPanel>
+          <Border Grid.Column="1" BorderBrush="#E3E9EF" BorderThickness="1,0,0,0" Padding="16,0,5,0">
+            <StackPanel VerticalAlignment="Center" x:Name="FirstBox">
+              <TextBlock Text="首输出项延迟" Style="{StaticResource metricTitle}"/>
+              <TextBlock x:Name="FirstValue" Style="{StaticResource metricNumber}" Text="—"/>
+              <TextBlock x:Name="FirstRef" Style="{StaticResource metricTitle}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" BorderBrush="#E3E9EF" BorderThickness="1,0,0,0" Padding="16,0,5,0">
+            <StackPanel VerticalAlignment="Center" x:Name="SpeedBox">
+              <TextBlock Text="平均输出速度" Style="{StaticResource metricTitle}"/>
+              <TextBlock x:Name="SpeedValue" Style="{StaticResource metricNumber}" Text="—"/>
+              <TextBlock x:Name="SpeedRef" Style="{StaticResource metricTitle}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="3" BorderBrush="#E3E9EF" BorderThickness="1,0,0,0" Padding="16,0,5,0">
+            <StackPanel VerticalAlignment="Center" x:Name="ReasonBox">
+              <TextBlock Text="推理占比" Style="{StaticResource metricTitle}"/>
+              <TextBlock x:Name="ReasonValue" Style="{StaticResource metricNumber}" Text="—"/>
+              <TextBlock x:Name="ReasonRef" Style="{StaticResource metricTitle}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="4" BorderBrush="#E3E9EF" BorderThickness="1,0,0,0" Padding="10,0">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="Verdict" Style="{StaticResource flow}" HorizontalAlignment="Center" TextAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,8" Text="等待样本"/>
+              <Button x:Name="Trends" Content="对比历史表现  ›" HorizontalAlignment="Center" Background="#E7F6F3" BorderBrush="#C8E9E2" Foreground="#08766B" Padding="11,5"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+
+  <DockPanel Grid.Row="2" Margin="24,0" VerticalAlignment="Center">
+    <Border DockPanel.Dock="Right" Background="White" CornerRadius="6" Padding="10,0" BorderThickness="1" BorderBrush="#D6DFE7" Height="34" Width="195">
+      <DockPanel>
+        <Path Stroke="#688198" StrokeThickness="1.5" VerticalAlignment="Center" Margin="0,0,8,0" Data="M6,1 A5,5,0,1,0,6.001,1 M10,10 L14,14"/>
+        <Grid>
+          <TextBlock x:Name="Hint" Text="搜索模型、会话或轮次" Foreground="#8391A3" IsHitTestVisible="False"/>
+          <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="140"/>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <TextBlock Text="调用记录" FontWeight="SemiBold" FontSize="17"/>
+    <TextBlock x:Name="Count" Text="0" Foreground="#637489" Margin="9,2,24,0"/>
+    <Border HorizontalAlignment="Left" Background="#E6EBF1" CornerRadius="7" Padding="3">
+      <StackPanel Orientation="Horizontal">
+        <RadioButton x:Name="Jobs" Content="任务" IsChecked="True" ToolTip="含主会话和子代理，隐藏自动审核"/>
+        <RadioButton x:Name="Review" Content="自动审核"/>
+        <RadioButton x:Name="All" Content="全部"/>
+        <RadioButton x:Name="Changes" Content="模型不同" ToolTip="仅显示明确报告的服务端模型与请求名不同的记录"/>
+        <RadioButton x:Name="Alerts" Content="表现异常" ToolTip="显示与过往可比样本差异显著的记录。无法据此确认降级。"/>
+      </StackPanel>
+    </Border>
+  </DockPanel>
+
+  <Border Grid.Row="3" Margin="24,0" BorderBrush="#DCE4EB" BorderThickness="1" Background="White" CornerRadius="10">
+    <Grid Margin="0,1,0,5">
+      <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border BorderBrush="#E3E9EF" BorderThickness="0,0,0,1" Background="#F9FAFC" CornerRadius="9,9,0,0" Padding="16,0,17,0">
+        <Grid TextElement.Foreground="#62728A" TextElement.FontSize="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="78"/><ColumnDefinition Width="84"/>
+            <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="76"/><ColumnDefinition Width="80"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="本地时间"/>
+          <TextBlock Grid.Column="1" Text="会话"/>
+          <TextBlock Grid.Column="2" Text="请求模型"/>
+          <TextBlock Grid.Column="3" Text="服务端报告"/>
+          <TextBlock Grid.Column="4" Text="用量记录模型"/>
+          <TextBlock Grid.Column="5" Text="接口与协议"/>
+          <TextBlock Grid.Column="6" Text="tok/s" HorizontalAlignment="Center"/>
+          <TextBlock Grid.Column="7" Text="状态" HorizontalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <ListBox Grid.Row="1" x:Name="Rows" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.VerticalScrollBarVisibility="Visible" VirtualizingPanel.VirtualizationMode="Recycling"
+               KeyboardNavigation.TabNavigation="Once" HorizontalContentAlignment="Stretch">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Border x:Name="row" Height="45" Background="Transparent" BorderBrush="#EFF2F5" BorderThickness="0,0,0,1" Padding="16,0,0,0">
+                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="row" Property="Background" Value="#F2F8FA"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="row" Property="Background" Value="#E6F6F3"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="78"/><ColumnDefinition Width="84"/>
+                <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="1.1*"/><ColumnDefinition Width="76"/><ColumnDefinition Width="80"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock FontFamily="Consolas" VerticalAlignment="Center" Text="{Binding TimeText}" Foreground="#4E6076"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Role}" FontSize="12"/>
+                <TextBlock Text="{Binding ShortId}" FontFamily="Consolas" FontSize="12" Foreground="#76879A"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding RequestModel, TargetNullValue=—}" FontWeight="SemiBold" Style="{StaticResource cell}"/>
+              <TextBlock Grid.Column="3" x:Name="server" Text="{Binding ServerModel, TargetNullValue=—}" Foreground="#087F75" Style="{StaticResource cell}"/>
+              <TextBlock Grid.Column="4" Text="{Binding UsageModel, TargetNullValue=—}" Foreground="#47596E" Style="{StaticResource cell}"/>
+              <TextBlock Grid.Column="5" Text="{Binding Route}" Style="{StaticResource cell}"/>
+              <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="{Binding FlagTip}">
+                <TextBlock Text="●" x:Name="signal" Visibility="Collapsed" Foreground="#DD7925" FontSize="10" Margin="0,0,5,0"/>
+                <TextBlock x:Name="rate" Text="{Binding RateText}" FontFamily="Consolas" Foreground="#3B5870" VerticalAlignment="Center"/>
+              </StackPanel>
+              <Border Grid.Column="7" x:Name="badge" Padding="8,3" CornerRadius="5" Background="#EAF0F6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="state" Text="{Binding State}" FontSize="12" Foreground="#506681" ToolTip="{Binding Note}"/>
+              </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Anomaly}" Value="True">
+                <Setter TargetName="signal" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="rate" Property="Foreground" Value="#A34C17"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding ServerModel}" Value="{x:Null}"><Setter TargetName="server" Property="Foreground" Value="#96A6B6"/></DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="已报告">
+                <Setter TargetName="badge" Property="Background" Value="#DDF6EE"/>
+                <Setter TargetName="state" Property="Foreground" Value="#087366"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding UsageDiff}" Value="True">
+                <Setter TargetName="badge" Property="Background" Value="#FFF1D8"/>
+                <Setter TargetName="state" Property="Foreground" Value="#995716"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Different}" Value="True">
+                <Setter TargetName="server" Property="Foreground" Value="#BF4E21"/>
+                <Setter TargetName="badge" Property="Background" Value="#FFE9DF"/>
+                <Setter TargetName="state" Property="Foreground" Value="#A23511"/>
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="1" x:Name="Empty" HorizontalAlignment="Center" Foreground="#65758D" Text="正在读取本机日志…"/>
+    </Grid>
+  </Border>
+  <DockPanel Grid.Row="4" Margin="26,0" TextElement.FontSize="12" TextElement.Foreground="#60748A">
+    <TextBlock DockPanel.Dock="Right" x:Name="Health"/>
+    <TextBlock Text="近 24 小时   ·   每秒刷新   ·   橙点表示表现异常，无法据此判断降级"/>
+  </DockPanel>
+</Grid>

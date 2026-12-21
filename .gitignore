@@ -1,0 +1,32 @@
+# Local builds and release bundles
+/build/
+/dist/
+*.exe
+*.dll
+*.pdb
+*.zip
+bin/
+obj/
+
+# Machine settings, secrets and local monitoring data
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.env
+.env.*
+.codex/
+auth.json
+config.toml
+*.sqlite*
+*.db
+*.log
+*.jsonl
+*.tsv
+*.tmp
+*.pem
+*.key
+*.pfx
+Thumbs.db
+Desktop.ini
