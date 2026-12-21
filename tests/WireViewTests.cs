@@ -65,6 +65,11 @@ namespace CodexRoutes
             {
                 panel.StartOfficial();
                 string local = panel.LocalBase;
+                var stats = (TextBlock)root.FindName("RelayStats");
+                if (stats.Visibility != Visibility.Visible || !stats.Text.Contains("连接峰值 0 / " + WireProxy.MaxClients) ||
+                    !live.Text.Contains("HTTP 0 / " + WireProxy.MaxPerProtocol) ||
+                    !live.Text.Contains("WebSocket 0 / " + WireProxy.MaxPerProtocol) ||
+                    stats.Text.Contains(local)) throw new Exception("relay diagnostic summary");
                 if (local == null || !local.StartsWith("http://127.0.0.1:") || !panel.IsOfficial ||
                     ((TextBox)root.FindName("Upstream")).Text != WireProxy.ChatGptBase ||
                     panel.ActiveConnections != 0 || panel.ActiveRows().Length != 0 || !live.Text.Contains("等待接入") ||
@@ -95,6 +100,8 @@ namespace CodexRoutes
                 dialog.Close();
                 if (before != 2 || panel.LocalBase != null || panel.ActiveRows() != null || starts != 1 || stops != 1)
                     throw new Exception("Manual stop");
+                if (stats.Visibility != Visibility.Collapsed || stats.Text.Length != 0)
+                    throw new Exception("stopped listener retained diagnostics");
                 dialog.Show();
                 if (panel.LocalBase != null) throw new Exception("Reopening restarted a stopped listener");
                 toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

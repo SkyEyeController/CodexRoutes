@@ -1,1 +1,2 @@
+548783b585ca2672e692e294441900951defe0398c9d32e5150bf6557a8a2b67  CodexRoutes-v2.0.0-windows.zip
 dc93e745372def2d76c537db382662df562cd698f46fe4e70dd3de16876b97e9  CodexRoutes-v2.0.0-preview.3-windows.zip

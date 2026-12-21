@@ -94,6 +94,8 @@ codex --no-daemon -c ('model_providers.custom.base_url="' + $localBase + '"')
 
 请求日志和用量记录按会话、轮次和时间就近配对，时间窗口为一小时。监视器按响应 ID 去重。转发记录与用量记录合并时，要求响应已完成，完整 ID 唯一且时间相符。**仅日志** 和 **通信** 可能各有一行，切到 **通信** 可单独查看转发结果。
 
+WebSocket 的握手响应头只说明连接建立时报告的模型。一条连接可以承载多次调用，因此握手里的模型名仅作备注。监视器用 `stream_id` 和响应 ID 区分并行调用，无法唯一归属的消息会跳过。服务端报告反映接口返回的名称，内部路由对客户端不可见。
+
 ### 性能比较
 
 | 指标 | 计算方式 |
@@ -111,9 +113,17 @@ codex --no-daemon -c ('model_providers.custom.base_url="' + $localBase + '"')
 
 ### 协议和容量
 
-本机使用 HTTP/1.1，支持 `POST /responses`、`POST /responses/compact`、`GET /responses` WebSocket 升级和 `GET /models`。上游通过 HTTPS 或 WSS 直连，使用系统 TLS 验证。转发器支持常用认证头及 Codex、OpenAI 请求头，拒绝重定向，最多并发 16 个本机连接。
+本机使用 HTTP/1.1，支持 `POST /responses`、`POST /responses/compact`、`GET /responses` WebSocket 升级和 `GET /models`。上游通过 HTTPS 或 WSS 直连，使用系统 TLS 验证。转发器支持常用认证头及 Codex、OpenAI 请求头，拒绝重定向。
 
-HTTP 请求体上限为 16 MiB。单个 JSON 包体、SSE 事件或 WebSocket 文本消息的解析上限为 4 MiB。遇到压缩或超出解析上限的数据时，部分字段可能为空。
+本机最多同时接入 128 个连接，包含正在等待请求头的连接。HTTP 和 WebSocket 各有 64 个转发名额。WebSocket 长连接占满时，HTTP 仍可用自己的名额。达到协议上限或总上限时，转发器会向新请求返回 HTTP 503，并提示 1 秒后重试。
+
+**接入设置** 会显示两种协议各自的连接数，以及本次监听的连接峰值、满载次数和最近一次异常。停止转发会清空计数。
+
+遇到模型列表刷新失败或审批中断，先看 **接入设置** 中的时间和异常类型。如果多次满载，关闭闲置会话后再试。需要恢复直连时，点 **断开桌面**，完全退出并重启 Codex。仅查看日志可用 `.\CodexRoutes.exe --logs-only`。
+
+单个 HTTP 请求体上限为 16 MiB，超出时返回 HTTP 413。转发中的 HTTP 请求体合计最多 256 MiB，分块上传按收到的分块大小计入。额度不足时，新请求会收到 HTTP 503，接入设置中会显示「HTTP 请求体缓冲区已满」。请求结束或中断后释放额度。
+
+单个 JSON 包体、SSE 事件或 WebSocket 文本消息的解析上限为 4 MiB。遇到压缩或超出解析上限的数据时，部分字段可能为空。
 
 <a id="data"></a>
 

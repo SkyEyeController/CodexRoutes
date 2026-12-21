@@ -18,6 +18,7 @@ namespace CodexRoutes
         internal Func<bool> BeforeStop;
         internal string LocalBase { get { return proxy != null && proxy.Running ? proxy.LocalBase : null; } }
         internal int ActiveConnections { get { return proxy == null ? 0 : proxy.Active; } }
+        internal string RecentLimit { get { return proxy == null ? null : proxy.Health.RecentLimit; } }
         internal bool IsOfficial { get { return official; } }
         private readonly TextBox upstream;
         private readonly ListBox rows;
@@ -266,10 +267,13 @@ namespace CodexRoutes
         {
             latest = snapshot;
             int inFlight = snapshot.Count(x => !x.DurationMs.HasValue);
-            int connections = ActiveConnections;
             string status = proxy == null ? "未启动" : snapshot.Length == 0 ? "监听就绪   ·   等待接入" :
                 inFlight > 0 ? "正在转发   ·   " + inFlight + " 条进行中" : "监听就绪   ·   已记录 " + snapshot.Length + " 条";
-            Write("Live", status + (connections == 0 ? "" : "   ·   " + connections + " 个连接"));
+            Write("Live", proxy == null ? status : status + "   ·   " + proxy.Capacity);
+            var stats = Get<TextBlock>("RelayStats");
+            stats.Visibility = proxy == null ? Visibility.Collapsed : Visibility.Visible;
+            stats.Text = proxy == null ? "" : proxy.Health.Summary;
+            stats.Foreground = RecentLimit == null ? Gray : Amber;
             bool changes = Get<CheckBox>("OnlyChanges").IsChecked == true;
             int different = latest.Count(x => x.Different);
             visible = changes ? latest.Where(x => x.Different).ToArray() : latest;

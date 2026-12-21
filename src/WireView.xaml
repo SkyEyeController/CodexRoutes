@@ -87,7 +87,10 @@
             <Button x:Name="Copy" DockPanel.Dock="Right" Content="复制 base_url" ToolTip="复制本次临时地址，仅供这台电脑上的 Codex 使用，请勿分享"/>
             <TextBlock x:Name="Local" FontFamily="Consolas, Microsoft YaHei UI" FontWeight="SemiBold" Foreground="#087F75"/>
           </DockPanel>
-          <TextBlock x:Name="Notice" Grid.Row="2" Grid.ColumnSpan="2" Foreground="#52677D" Margin="0,9,0,0"/>
+          <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
+            <TextBlock x:Name="Notice" Foreground="#52677D" Margin="0,9,0,0"/>
+            <TextBlock x:Name="RelayStats" Visibility="Collapsed" Margin="0,5,0,0"/>
+          </StackPanel>
         </Grid>
       </Border>
       <Border Background="#16263B" CornerRadius="12" Padding="19,10" Margin="0,10,0,0">

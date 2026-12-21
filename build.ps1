@@ -8,7 +8,7 @@ try {
     }
     $csc = Join-Path $framework 'csc.exe'
     $core = @('/nologo', '/utf8output', '/codepage:65001', '/optimize+', '/r:System.Web.Extensions.dll',
-        '/r:System.Net.Http.dll', 'src\Requests.cs', 'src\Rollouts.cs', 'src\Monitor.cs', 'src\Performance.cs',
+        '/r:System.Net.Http.dll', 'src\AssemblyInfo.cs', 'src\Requests.cs', 'src\Rollouts.cs', 'src\Monitor.cs', 'src\Performance.cs',
         'src\WireParser.cs', 'src\WireSession.cs', 'src\WireHttp.cs', 'src\WireSocket.cs', 'src\WireProxy.cs')
     $wpf = @("/r:$framework\WPF\WindowsBase.dll", "/r:$framework\WPF\PresentationCore.dll",
         "/r:$framework\WPF\PresentationFramework.dll", '/r:System.Xaml.dll')

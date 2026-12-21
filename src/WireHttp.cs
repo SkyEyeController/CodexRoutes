@@ -20,9 +20,12 @@ namespace CodexRoutes
 {
     internal sealed class WireHttp : IDisposable
     {
+        private readonly RelayHealth health;
+        internal WireHttp(RelayHealth health) { this.health = health; }
+
         private readonly HttpClient client = new HttpClient(new HttpClientHandler {
             AllowAutoRedirect = false, UseCookies = false, UseProxy = false,
-            UseDefaultCredentials = false, MaxConnectionsPerServer = 16,
+            UseDefaultCredentials = false, MaxConnectionsPerServer = WireProxy.MaxPerProtocol,
             AutomaticDecompression = DecompressionMethods.None, SslProtocols = SslProtocols.None
         }) { Timeout = TimeSpan.FromMinutes(3) };
 
@@ -34,7 +37,8 @@ namespace CodexRoutes
 
         internal static void Error(Stream s, int code)
         {
-            Write(s, "HTTP/1.1 " + code + " Relay error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            Write(s, "HTTP/1.1 " + code + " Relay error\r\n" + (code == 503 ? "Retry-After: 1\r\n" : "") +
+                "Content-Length: 0\r\nConnection: close\r\n\r\n");
         }
 
         private static WireFields ParseRequest(LocalRequest req)
@@ -115,6 +119,8 @@ namespace CodexRoutes
                         request.Headers.Clear();
                         lifetime.CancelAfter(TimeSpan.FromMinutes(5));
                         int status = (int)response.StatusCode;
+                        if (status >= 300 && status != 304)
+                            health.Record(RelayIssue.Http, (models ? "上游模型列表 HTTP " : "上游响应 HTTP ") + status);
                         if (!models) session.Handshake(status, Model(response.Headers));
                         if (status >= 300 && status < 400 && status != 304)
                         {
@@ -160,6 +166,8 @@ namespace CodexRoutes
                 }
                 catch (Exception)
                 {
+                    if (!stop.IsCancellationRequested) health.Record(RelayIssue.Http,
+                        sentHeaders ? "HTTP 传输中断" : models ? "模型列表未收到上游响应" : "未收到上游 HTTP 响应");
                     if (!models) session.Fault(stop.IsCancellationRequested ? "已停止转发" : "转发失败，请检查上游地址、证书或网络");
                     if (!sentHeaders && !stop.IsCancellationRequested) Error(local, 502);
                 }

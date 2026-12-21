@@ -131,7 +131,7 @@ namespace CodexRoutes
         }
 
         internal static void Relay(Stream local, Uri target, Dictionary<string,string> headers,
-            WireSession session, CancellationToken stop)
+            WireSession session, CancellationToken stop, RelayHealth health)
         {
             bool replied = false;
             try
@@ -139,6 +139,7 @@ namespace CodexRoutes
                 string accept = Accept(Get(headers, "Sec-WebSocket-Key"));
                 if (accept == null || Get(headers, "Sec-WebSocket-Version") != "13")
                 {
+                    health.Record(RelayIssue.Invalid, "400 WebSocket 握手参数无效");
                     session.Fault("WebSocket 握手参数无效");
                     WireHttp.Error(local, 400);
                     return;
@@ -180,6 +181,7 @@ namespace CodexRoutes
                             WireFields.SafeModel(Get(response, "x-openai-model"));
                         if (status != 101)
                         {
+                            health.Record(RelayIssue.WebSocket, "上游 WebSocket 握手 HTTP " + status);
                             session.Handshake(status, model);
                             session.Fault("上游拒绝 WebSocket 握手");
                             WireHttp.Error(local, status >= 400 ? status : 502);
@@ -215,6 +217,7 @@ namespace CodexRoutes
             catch (Exception)
             {
                 if (stop.IsCancellationRequested) return;
+                health.Record(RelayIssue.WebSocket, replied ? "WebSocket 传输中断" : "WebSocket 上游连接或握手失败");
                 session.Fault(replied ? "WebSocket 传输中断" : "WebSocket 上游连接或握手失败");
                 if (!replied) try { WireHttp.Error(local, 502); } catch (IOException) { } catch (ObjectDisposedException) { }
             }

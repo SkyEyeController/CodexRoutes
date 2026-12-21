@@ -2,7 +2,7 @@
 
 CodexRoutes 是一个 Windows 桌面工具，用来查看 Codex 每次调用的模型、接口、耗时和 token 用量。接入通信分析后，选中一条记录就能对照请求体、响应头和响应体里的模型名。
 
-**[下载 Windows 便携版 v2.0.0-preview.3](https://github.com/SkyEyeController/CodexRoutes/raw/refs/heads/main/downloads/CodexRoutes-v2.0.0-preview.3-windows.zip)** · [SHA-256 校验值](https://github.com/SkyEyeController/CodexRoutes/blob/main/downloads/SHA256SUMS.txt) · [使用手册](docs/reference.md) · [MIT 许可](LICENSE)
+**[下载 Windows 便携版 v2.0.0](https://github.com/SkyEyeController/CodexRoutes/releases/download/v2.0.0/CodexRoutes-v2.0.0-windows.zip)** · [更新说明](https://github.com/SkyEyeController/CodexRoutes/releases/tag/v2.0.0) · [SHA-256 校验值](https://github.com/SkyEyeController/CodexRoutes/releases/download/v2.0.0/SHA256SUMS.txt) · [使用手册](docs/reference.md) · [MIT 许可](LICENSE)
 
 ![CodexRoutes 主窗口，选中一条已与日志合并的通信记录，下方展示首 token 耗时、输出速度和推理占比](docs/dashboard.png)
 
@@ -19,6 +19,8 @@ CodexRoutes 是一个 Windows 桌面工具，用来查看 Codex 每次调用的�
 3. 等左下角显示 **已收到通信**，点列表上方的 **通信**，选择这次调用。
 
 启用自动接入后，先开监视器，再开 Codex。结束时先退出 Codex，再关监视器。
+
+同时运行多个任务时，打开 **接入设置** 可以查看 HTTP 和 WebSocket 各自的连接数、连接峰值和最近异常。两种协议各有 64 个名额，最多同时接入 128 个连接。
 
 接入期间，监视器会在 `config.toml` 的 `[model_providers.custom]` 下临时写入本机地址。使用这份配置的会话都会经本机把认证信息和对话转发到 `chatgpt.com`。正常退出时监视器会移除这行配置。点 **断开桌面** 可同时取消自动接入。
 

@@ -121,12 +121,14 @@ namespace CodexRoutes
                 "通信就绪 · 尚未收到转发请求，当前仅有日志";
             if (link.Attached && received) state += "  ·  桌面已配置";
             if (link.Attached && remembered) state += "  ·  已记住";
+            string limit = wire.RecentLimit;
             if (stale) state = "检测到失效的临时地址，请先恢复配置";
             else if (autoFailed) state = "自动接入失败，请检查桌面接入设置";
             else if (link.Attached && !OfficialReady) state = "转发已中断，请先断开桌面接入";
+            else if (limit != null) state = "最近出现 " + limit + " · 详见接入设置";
             Write("Connection", state);
             Element<TextBlock>("Connection").Foreground =
-                stale || autoFailed || (link.Attached && !OfficialReady) ? Amber : received ? Teal : Idle;
+                stale || autoFailed || limit != null || (link.Attached && !OfficialReady) ? Amber : received ? Teal : Idle;
             var desktop = Element<Button>("LinkDesktop");
             desktop.Content = stale ? "恢复配置" : link.Attached ? "断开桌面" : "桌面接入";
             desktop.IsEnabled = stale || link.Attached || OfficialReady || autoFailed;
