@@ -13,6 +13,7 @@ namespace CodexRoutes
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
+            if (args.Length > 0 && args[0] == "--proxy") return Proxy(args);
             int limit = 12;
             int seconds = 0;
             bool watch = false, anomalies = false, memory = false;
@@ -31,6 +32,7 @@ namespace CodexRoutes
                 else
                 {
                     Console.Error.WriteLine("RouteCli [--once|--watch|--seconds N] [--limit 0..1500] [--filter 模型名或会话ID] [--anomalies] [--memory]");
+                    Console.Error.WriteLine("RouteCli --proxy <chatgpt|https://api.example.com/v1> [--seconds N]");
                     return 2;
                 }
             }
@@ -88,6 +90,61 @@ namespace CodexRoutes
                 if (watch) System.Threading.Thread.Sleep(1000);
             } while (watch);
             return 0;
+        }
+
+        // Separate entry point: no polling, account discovery or baseline writes.
+        private static int Proxy(string[] args)
+        {
+            int seconds = 0;
+            if (args.Length != 2 && (args.Length != 4 || args[2] != "--seconds" ||
+                !Int32.TryParse(args[3], out seconds) || seconds < 1))
+            {
+                Console.Error.WriteLine("RouteCli --proxy <chatgpt|https://api.example.com/v1> [--seconds N]");
+                return 2;
+            }
+            try
+            {
+                using (var proxy = new WireProxy(args[1] == "chatgpt" ? WireProxy.ChatGptBase : args[1]))
+                using (var quit = new System.Threading.ManualResetEvent(false))
+                {
+                    proxy.Start();
+                    Console.Error.WriteLine("通信分析已开启，仅向指定地址转发。临时 base_url = \"" + proxy.LocalBase + "\"");
+                    Console.Error.WriteLine("请勿分享此地址。结束任务后先恢复原地址，再按 Ctrl+C 停止。");
+                    ConsoleCancelEventHandler cancel = (sender, e) => { e.Cancel = true; quit.Set(); };
+                    Console.CancelKeyPress += cancel;
+                    try
+                    {
+                        var json = new JavaScriptSerializer();
+                        var previous = new Dictionary<long, string>();
+                        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+                        do
+                        {
+                            var current = new Dictionary<long, string>();
+                            foreach (var r in proxy.Snapshot().Reverse())
+                            {
+                                string line = json.Serialize(new {
+                                    key = r.Key, utc = r.Utc.ToString("o", CultureInfo.InvariantCulture),
+                                    endpoint = r.Path, transport = r.Transport, http_status = r.Status == 0 ? (int?)null : r.Status,
+                                    state = r.State, request_model = r.RequestModel, header_model = r.HeaderModel,
+                                    body_model = r.BodyModel, different = r.Different, service_tier = r.Tier, effort = r.Effort,
+                                    input_tokens = r.Input, cached_input_tokens = r.Cached, output_tokens = r.Output,
+                                    reasoning_tokens = r.Reasoning, total_tokens = r.Total, first_response_ms = r.FirstMs,
+                                    duration_ms = r.DurationMs, sent_bytes = r.Sent, received_bytes = r.Received, note = r.Note
+                                });
+                                string prior;
+                                if (!previous.TryGetValue(r.Key, out prior) || prior != line) Console.WriteLine(line);
+                                current.Add(r.Key, line);
+                            }
+                            previous = current;
+                            if (seconds > 0 && elapsed.Elapsed.TotalSeconds >= seconds) break;
+                        } while (proxy.Running && !quit.WaitOne(300));
+                        return proxy.Running ? 0 : 1;
+                    }
+                    finally { Console.CancelKeyPress -= cancel; }
+                }
+            }
+            catch (ArgumentException) { Console.Error.WriteLine("请使用 HTTPS 基础地址，不能包含密钥、查询参数或 /responses。"); return 2; }
+            catch (Exception) { Console.Error.WriteLine("通信分析未能运行，请检查本地监听权限和输出。"); return 1; }
         }
     }
 }

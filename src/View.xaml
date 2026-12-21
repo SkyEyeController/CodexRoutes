@@ -43,6 +43,9 @@
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="box" Property="Opacity" Value=".72"/>
               </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="box" Property="Opacity" Value=".5"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -93,9 +96,18 @@
 
   <DockPanel Margin="24,0" VerticalAlignment="Center">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-      <Button x:Name="Bench" Content="能力测验" Margin="0,0,9,0" ToolTip="固定编程与逻辑题、长上下文题，手动提交，离线评分"/>
-      <Button x:Name="Pin" Content="窗口置顶" Margin="0,0,9,0"/>
-      <Button x:Name="Pause" Content="暂停刷新" Background="#087F75" Foreground="White" BorderBrush="#087F75"/>
+      <StackPanel.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="Margin" Value="0,0,6,0"/>
+          <Setter Property="Padding" Value="10,6"/>
+        </Style>
+      </StackPanel.Resources>
+      <Button x:Name="Wire" Content="接入设置" ToolTip="本机监听状态、上游设置和通信明细"/>
+      <Button x:Name="LinkDesktop" Content="桌面接入" ToolTip="为已用 ChatGPT 登录的 custom 提供商临时配置本机转发"/>
+      <Button x:Name="LaunchCli" Content="启动 CLI" ToolTip="打开临时 Codex 命令行会话，仅对新会话指定本机地址"/>
+      <Button x:Name="Bench" Content="能力测验" ToolTip="固定编程与逻辑题、长上下文题，手动提交，离线评分"/>
+      <Button x:Name="Pin" Content="窗口置顶"/>
+      <Button x:Name="Pause" Content="暂停刷新" Background="#087F75" Foreground="White" Margin="0" BorderBrush="#087F75" ToolTip="暂停主窗口刷新，保留通信转发"/>
     </StackPanel>
     <Image x:Name="RouteMark" Width="39" Height="39" Stretch="Uniform"/>
     <TextBlock Text="Codex 路由监视器" Margin="12,0,18,0" FontWeight="SemiBold" FontSize="21"/>
@@ -105,7 +117,9 @@
     </StackPanel>
   </DockPanel>
 
+  <!-- Preserve fractional text heights on .NET 4.8 at non-integer display scaling. -->
   <ScrollViewer x:Name="Overview" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                UseLayoutRounding="False" SnapsToDevicePixels="True"
                 HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <StackPanel>
       <Border CornerRadius="14" Margin="24,0" Background="#16263B" Padding="22,12,22,14">
@@ -114,10 +128,12 @@
             <RowDefinition Height="Auto" MinHeight="28"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
           <DockPanel>
             <Button x:Name="Follow" DockPanel.Dock="Right" Background="#244258" Foreground="#D1FAF3" Padding="10,3" VerticalAlignment="Center"
                     BorderBrush="#406273" Content="回到最新" Visibility="Collapsed"/>
+            <TextBlock x:Name="Source" DockPanel.Dock="Right" Margin="8,0,12,0" Foreground="#7BE4D4" FontWeight="SemiBold"/>
             <TextBlock x:Name="FocusTitle" Foreground="#7BE4D4" Text="最新调用" FontWeight="SemiBold" Margin="0,0,15,0"/>
             <TextBlock x:Name="Details" Style="{StaticResource caption}" ToolTipService.ShowDuration="20000"/>
           </DockPanel>
@@ -147,7 +163,18 @@
             <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource caption}" VerticalAlignment="Top" x:Name="Evidence"/>
             <TextBlock Grid.Row="2" Grid.Column="4" Style="{StaticResource caption}" VerticalAlignment="Top" x:Name="Transport"/>
           </Grid>
-          <Border Grid.Row="2" BorderBrush="#3B4D62" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+          <Border x:Name="Packet" Grid.Row="2" Visibility="Collapsed" Background="#21364D" Padding="12,8" Margin="0,0,0,10" CornerRadius="7">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource flow}" Foreground="#E3ECF8" x:Name="SentModel" Margin="0,0,8,0"/>
+                <TextBlock Style="{StaticResource flow}" Foreground="#E3ECF8" x:Name="HeadModel" Grid.Column="1" Margin="0,0,8,0"/>
+                <TextBlock Style="{StaticResource flow}" Foreground="#E3ECF8" x:Name="BodyModel" Grid.Column="2"/>
+              </Grid>
+              <TextBlock x:Name="WireStats" Style="{StaticResource caption}" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="3" BorderBrush="#3B4D62" BorderThickness="0,1,0,0" Padding="0,10,0,0">
             <DockPanel>
               <TextBlock x:Name="Total" DockPanel.Dock="Right" Foreground="#C6D6E6" Margin="16,0,0,0"/>
               <TextBlock x:Name="Note" Style="{StaticResource flow}" Foreground="#C6D6E6"/>
@@ -210,12 +237,13 @@
       </DockPanel>
     </Border>
     <TextBlock Text="调用记录" FontWeight="SemiBold" FontSize="17"/>
-    <TextBlock x:Name="Count" Text="0" Foreground="#637489" Margin="9,2,24,0"/>
+    <TextBlock x:Name="Count" Text="0" Foreground="#637489" Margin="8,2,12,0"/>
     <Border HorizontalAlignment="Left" Background="#E6EBF1" CornerRadius="7" Padding="3">
       <StackPanel Orientation="Horizontal">
         <RadioButton x:Name="Jobs" Content="任务" IsChecked="True" ToolTip="含主会话和子代理，隐藏自动审核"/>
         <RadioButton x:Name="Review" Content="自动审核"/>
         <RadioButton x:Name="All" Content="全部"/>
+        <RadioButton x:Name="Packets" Content="通信" ToolTip="仅显示本机转发实际收到的调用，含已合并的日志"/>
         <RadioButton x:Name="Changes" Content="模型不同" ToolTip="仅显示明确报告的服务端模型与请求名不同的记录"/>
         <RadioButton x:Name="Alerts" Content="表现异常" ToolTip="显示与过往可比样本差异显著的记录。无法据此确认降级。"/>
       </StackPanel>
@@ -316,6 +344,6 @@
   </Border>
   <DockPanel Grid.Row="4" Margin="26,0" TextElement.FontSize="12" TextElement.Foreground="#60748A">
     <TextBlock DockPanel.Dock="Right" x:Name="Health"/>
-    <TextBlock Text="近 24 小时   ·   每秒刷新   ·   橙点表示表现异常，无法据此判断降级"/>
+    <TextBlock x:Name="Connection" Text="通信准备中" Foreground="#087F75" ToolTipService.ShowDuration="20000"/>
   </DockPanel>
 </Grid>

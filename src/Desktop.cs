@@ -36,23 +36,27 @@ namespace CodexRoutes
                 MinWidth = Math.Min(900, area.Width), MinHeight = Math.Min(562, area.Height),
                 WindowStartupLocation = WindowStartupLocation.CenterScreen
             };
-            shell.Loaded += delegate { panel.Start(); };
-            app.Run(shell);
+            shell.Loaded += delegate { panel.Start(!Environment.GetCommandLineArgs().Contains("--logs-only")); };
+            shell.Closing += (s, e) => { if (!e.Cancel && !panel.CanExit(shell)) e.Cancel = true; };
+            try { app.Run(shell); }
+            finally { panel.Shutdown(); }
         }
     }
 
-    internal sealed class Dashboard
+    internal sealed partial class Dashboard
     {
         public readonly Grid View;
         private readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        private readonly Monitor monitor = new Monitor(Monitor.DefaultHome);
+        private readonly Monitor monitor;
         private readonly ListBox rows;
         private readonly TextBox search;
+        private readonly WireWindow wire = new WireWindow();
         private Snapshot last;
         private Call displayed;
         private string selected;
-        private bool loading, binding, paused;
+        private bool loading, binding, paused, forgetWire;
         private static readonly Brush Teal = BrushOf("#087F75");
+        private static readonly Brush Idle = BrushOf("#52677D");
         private static readonly Brush Amber = BrushOf("#B36A16");
         private static readonly Brush Mint = BrushOf("#7BE4D4");
         private static readonly Brush Pale = BrushOf("#C3D0DF");
@@ -65,8 +69,10 @@ namespace CodexRoutes
             return brush;
         }
 
-        public Dashboard()
+        public Dashboard() : this(Monitor.DefaultHome, DataFiles.DefaultDirectory, true) { }
+        internal Dashboard(string home, string data, bool useLocalPreference = false)
         {
+            monitor = new Monitor(home, data);
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("View.xaml"))
                 View = (Grid)XamlReader.Load(stream);
             Element<Image>("RouteMark").Source = Desktop.AppIcon;
@@ -95,6 +101,9 @@ namespace CodexRoutes
                 Element<Button>("Pin").Content = window.Topmost ? "取消置顶" : "窗口置顶";
             };
             Element<Button>("Follow").Click += delegate { selected = null; RefreshRows(); };
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            SetupAccess(home, !useLocalPreference || data == null ? data :
+                String.IsNullOrEmpty(local) ? null : System.IO.Path.Combine(local, "CodexRoutes"));
             Element<Button>("Bench").Click += delegate {
                 var c = displayed;
                 if (c == null || c.Role == "自动审核")
@@ -105,7 +114,7 @@ namespace CodexRoutes
             Element<Button>("Trends").Click += delegate {
                 if (displayed != null) TrendWindow.Show(Window.GetWindow(View), displayed);
             };
-            foreach (string name in new[] { "Jobs", "Review", "All", "Changes", "Alerts" })
+            foreach (string name in new[] { "Jobs", "Review", "All", "Packets", "Changes", "Alerts" })
                 Element<RadioButton>(name).Checked += delegate { selected = null; RefreshRows(); };
             search.TextChanged += delegate {
                 Element<TextBlock>("Hint").Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -144,19 +153,42 @@ namespace CodexRoutes
         }
         private static string Show(string value) { return String.IsNullOrEmpty(value) ? "—" : value; }
 
-        public void Start()
+        public void Start(bool automatic)
         {
+            StartAccess(automatic);
             timer.Start();
             Tick();
         }
 
+        internal WireRow[] ActiveWireRows()
+        {
+            return wire.ActiveRows();
+        }
+
+        private void ClearWire()
+        {
+            // Drop both the visible snapshot and the match index, including
+            // when the main dashboard is paused. Never race a background poll.
+            forgetWire = false;
+            monitor.ForgetWire();
+            if (last != null)
+            {
+                last.Items.RemoveAll(c => c.WireOnly);
+                foreach (var c in last.Items) c.Wire = null;
+                RefreshRows();
+            }
+        }
+
         private async void Tick()
         {
-            if (paused || loading) return;
+            if (loading) return;
+            var wireRows = ActiveWireRows();
+            UpdateConnection(wireRows);
+            if (paused) return;
             loading = true;
             try
             {
-                var snapshot = await Task.Run(() => monitor.Poll());
+                var snapshot = await Task.Run(() => monitor.Poll(wireRows));
                 if (!paused) Accept(snapshot);
                 else last = snapshot;
             }
@@ -166,7 +198,7 @@ namespace CodexRoutes
                 Write("Health", "本轮读取失败，将自动重试");
                 Mark("读取异常", Amber);
             }
-            finally { loading = false; }
+            finally { loading = false; if (forgetWire) ClearWire(); }
         }
 
         internal void Accept(Snapshot snapshot)
@@ -198,7 +230,7 @@ namespace CodexRoutes
             if (last == null) return;
             string filter = search.Text.Trim();
             bool all = Checked("All"), review = Checked("Review"), different = Checked("Changes");
-            bool alerts = Checked("Alerts");
+            bool alerts = Checked("Alerts"), packets = Checked("Packets");
             int flagged = last.Items.Count(c => c.Anomaly);
             var alertTab = Element<RadioButton>("Alerts");
             alertTab.Content = flagged == 0 ? "表现异常" : "表现异常  " + flagged;
@@ -209,12 +241,17 @@ namespace CodexRoutes
             tab.Content = differences == 0 ? "模型不同" : "模型不同  " + differences;
             if (differences > 0) tab.Foreground = Amber;
             else tab.ClearValue(Control.ForegroundProperty);
-            var list = last.Items.Where(c => (all || (alerts ? c.Anomaly : different ? c.Different : (c.Role == "自动审核") == review))
+            var list = last.Items.Where(c => (all || (packets ? c.Wire != null : alerts ? c.Anomaly : different ? c.Different : (c.Role == "自动审核") == review))
                 && c.Matches(filter)).ToList();
             binding = true;
             try
             {
                 Call current = selected == null ? null : list.Find(c => c.Key == selected);
+                if (selected != null && current == null && displayed != null && displayed.Wire != null)
+                {
+                    current = list.Find(c => c.Wire != null && c.Wire.Key == displayed.Wire.Key);
+                    if (current != null) selected = current.Key;
+                }
                 if (current == null) selected = null;
                 rows.ItemsSource = list;
                 rows.SelectedItem = current;
@@ -224,7 +261,11 @@ namespace CodexRoutes
             finally { binding = false; }
             Write("Count", list.Count.ToString());
             Element<TextBlock>("Empty").Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            Write("Empty", filter != "" ? "没有匹配的记录，按 Esc 清空搜索" : alerts
+            Write("Empty", filter != "" ? "没有匹配的记录，按 Esc 清空搜索" : packets
+                ? (wire.LocalBase == null ? "当前仅看日志，可在接入设置中启动监听。" :
+                    link.Attached ? "请完全退出并重启 Codex，然后发送一条新任务。" :
+                    wire.IsOfficial ? "还未收到转发请求。可使用上方的桌面接入或启动 CLI。" :
+                    "还未收到转发请求。请在接入设置中查看临时地址。") : alerts
                 ? "尚未检测到表现异常。每项至少需要 12 条可比历史记录。" : different
                 ? "未发现服务端报告与请求模型不同的记录" : "等待新记录，启动 Codex 任务后会自动更新");
         }
@@ -237,32 +278,35 @@ namespace CodexRoutes
             Write("FocusTitle", selected == null ? "最新调用" : "选中调用");
             Element<Button>("Follow").Visibility = selected == null ? Visibility.Collapsed : Visibility.Visible;
             bool any = c != null;
+            WireRow packet = any ? c.Wire : null;
+            ShowPacket(packet, any && c.WireOnly, any);
             Usage u = any ? c.Use : null;
             var req = any ? c.Req : null;
             Write("Details", !any ? "等待调用" : c.Utc.ToLocalTime().ToString("MM-dd  HH:mm:ss.fff") +
-                "     ·     " + c.Role + "  " + c.ShortId + "     ·     轮次  " + Call.Short(c.Turn) +
+                (c.WireOnly ? "     ·     " + packet.State + "     ·     响应  " + packet.ResponseShort :
+                "     ·     " + c.Role + "  " + c.ShortId + "     ·     轮次  " + Call.Short(c.Turn)) +
                 (String.IsNullOrEmpty(c.Effort) ? "" : "     ·     推理强度  " + c.Effort));
             Write("Request", any ? c.RequestModel : null);
             Write("UsageValue", "用量记录模型   " + Show(any ? c.UsageModel : null));
             Write("Server", !any ? "—" : c.ServerModel ?? "未报告");
             Element<TextBlock>("Server").Foreground = !any || c.ServerModel == null ? Pale : c.Different ? Gold : Mint;
-            Write("Evidence", !any ? "等待日志" : c.Evidence ?? "本次日志未提供服务端模型名");
+            Write("Evidence", !any ? "等待调用" : c.Evidence ?? (packet == null ? "本次日志未提供服务端模型名" : "尚未收到模型名称"));
             Write("Endpoint", any ? c.Endpoint : null, req == null ? null : req.Address ?? req.Path);
             string provider = u != null && !String.IsNullOrEmpty(u.Provider) ? "   ·   提供商 " + u.Provider : "";
-            string http = req != null && req.HttpStatus.HasValue ? " " + req.HttpStatus.Value : "";
-            Write("Transport", Show(any ? c.Protocol : null) + http + provider, req == null ? null : req.Address);
+            string http = any && c.HttpStatus.HasValue ? " " + c.HttpStatus.Value : "";
+            Write("Transport", Show(packet != null ? packet.Transport : any ? c.Protocol : null) + http + provider, req == null ? null : req.Address);
             Write("Total", !any || c.Tokens == "—" ? " " : c.Tokens + " tokens",
                 u == null ? null : "输入 " + u.Input + "（其中缓存 " + u.Cached + "）   ·   输出 " + u.Output);
-            Write("Note", any ? c.Note : "仅读取本地日志，未报告的服务端模型不会用其他字段填充。");
+            Write("Note", any ? c.Note : "日志与实际转发请求会在这里合并显示，未报告的字段保留为空。");
             Element<TextBlock>("Note").Foreground = any && (c.Different || c.UsageDiff) ? Gold : Pale;
             var p = any ? c.Perf : new Performance();
-            Element<Button>("Trends").IsEnabled = any;
+            Element<Button>("Trends").IsEnabled = any && !c.WireOnly;
             Write("Verdict", any ? p.Summary : "等待样本");
             Element<TextBlock>("Verdict").Foreground = p.Flagged || p.Turn.SharedAlert != null ? Amber : Teal;
             Fill("Turn", p.Turn, "Codex 在任务完成后写入的整轮首个 token 耗时。同一轮只计一次。", "暂无整轮记录");
             Fill("First", p.First, "从请求日志到首个输出项。首项可能是推理、消息或工具调用。" +
                 (p.Kind == null ? "" : "\n本次首项  " + p.Kind), "未记录首项");
-            Fill("Speed", p.Speed, "输出 token 数除以从请求日志到用量记录的时间，包含等待与推理。" +
+            Fill("Speed", p.Speed, (any && c.WireOnly ? "本次响应的输出 token 数除以转发耗时。" : "输出 token 数除以从请求日志到用量记录的时间，包含等待与推理。") +
                 (p.Seconds.HasValue ? "\n本次用时  " + p.Seconds.Value.ToString("0.00") + " 秒" : ""), "待匹配用量");
             Fill("Reason", p.Reason, "推理 token 数占输出 token 数的百分比。单次为零不触发告警。" +
                 (u != null && u.Reasoning.HasValue ? "\n本次推理 / 输出  " + u.Reasoning + " / " + u.Output : ""), "未记录推理用量");

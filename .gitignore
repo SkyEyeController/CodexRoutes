@@ -5,6 +5,7 @@
 *.dll
 *.pdb
 *.zip
+!/downloads/CodexRoutes-v*-windows.zip
 bin/
 obj/
 

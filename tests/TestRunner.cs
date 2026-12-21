@@ -24,6 +24,14 @@ namespace CodexRoutes
                 TestDashboardLayout();
                 TestDashboard();
                 TestBenchmarkWindow();
+                WireParserTests.Run();
+                WireTests.Run();
+                WireSocketTests.Run();
+                WireViewTests.Run();
+                WireHistoryTests.Run();
+                DesktopLinkTests.Run();
+                IntegratedTests.Run();
+                Console.WriteLine("PASS: integrated loopback relay, HTTP, SSE, WebSocket, metadata, correlation, desktop link and view.");
                 PerformanceTests.Run();
                 Console.WriteLine("PASS: traces, pairing, rollouts, performance, persistence, benchmarks, views and filters.");
                 return 0;
@@ -67,7 +75,7 @@ namespace CodexRoutes
 
         // A TextBlock can have the right ActualHeight and still lose its descenders
         // to a parent panel's layout clip. Check the whole ancestor chain.
-        private static void CheckTextBounds(Grid root, string name)
+        internal static void CheckTextBounds(Grid root, string name)
         {
             var text = (TextBlock)root.FindName(name);
             if (text.ActualWidth <= 0 || text.ActualHeight <= 0) throw new Exception(name + " not visible");
@@ -206,7 +214,7 @@ namespace CodexRoutes
             if (rows.Items.Count != 0) throw new Exception("empty state");
         }
 
-        private static void Render(FrameworkElement root, int width, int height, string file, double scale = 1)
+        internal static void Render(FrameworkElement root, int width, int height, string file, double scale = 1)
         {
             root.Measure(new Size(width, height));
             root.Arrange(new Rect(0, 0, width, height));

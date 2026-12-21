@@ -38,6 +38,11 @@ namespace CodexRoutes
             Check(Requests.SafeAddress("url=https://example.test/tenant/v1/responses?ignore=1#x") ==
                 "https://example.test/\u2026/v1/responses", "redacted URL");
             Check(Requests.SafeAddress("url=https://user@example.test/v1/responses") == null, "URL user info");
+            foreach (string path in new[] { "/responses", "/responses/compact" })
+            {
+                var local = Requests.SafeAddress("url=http://127.0.0.1:49152/" + new string('f', 40) + path);
+                Check(local == null || !local.Contains("ffff"), "loopback path redaction");
+            }
             Check(Requests.HeaderModel("headers={\"OpenAI-Model\": \"backend\"}") == "backend", "model header");
             Check(Requests.HeaderModel("headers={\"x-openai-model\":\"backend-v2\"}") == "backend-v2", "alternate header");
             Check(Requests.HeaderModel("\"openai-model\":\"fake\" headers={\"x-models-etag\":\"fake\"}") == null, "unrelated header");
