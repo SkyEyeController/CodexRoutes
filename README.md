@@ -4,6 +4,8 @@ Windows 下的 Codex 调用查看工具，用来看每次请求的模型、接�
 
 [下载 Windows 便携版 v2.0.0](https://github.com/SkyEyeController/CodexRoutes/releases/download/v2.0.0/CodexRoutes-v2.0.0-windows.zip) · [更新说明](https://github.com/SkyEyeController/CodexRoutes/releases/tag/v2.0.0) · [SHA-256 校验值](https://github.com/SkyEyeController/CodexRoutes/releases/download/v2.0.0/SHA256SUMS.txt) · [使用手册](docs/reference.md) · [MIT 许可](LICENSE)
 
+![CodexRoutes v2.0.0 主窗口示例，查看调用记录、模型名称和性能指标](docs/dashboard.png)
+
 ## 开始使用
 
 需要 Windows 10/11 和 .NET Framework 4.8。解压后运行 `CodexRoutes.exe`，主窗口显示最近 24 小时的本地记录，每秒刷新。
@@ -41,6 +43,8 @@ Codex 已通过 `custom` 提供商直连 ChatGPT 时，工具会沿用现有登�
 「服务端报告」优先取响应体里的模型名，其次是响应头和 Codex 日志，三处都没有时显示「未报告」。点「模型不同」可以筛出名称不一致的调用，逐条核对别名和版本号。
 
 如果列表里只有日志记录，看左下角状态：显示「通信就绪」说明还没收到转发请求，确认已开启桌面接入并彻底重启 Codex 后再试；已经显示「已收到通信」的，直接切到「通信」按时间查找尚未合并的记录。
+
+![CodexRoutes v2.0.0 通信明细示例，第三条调用的请求体和响应头为 sample-model，响应体为 sample-other](docs/communication.png)
 
 ## 性能对比与测验
 
